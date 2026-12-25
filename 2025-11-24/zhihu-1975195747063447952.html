@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一文详解先进封装--chiplet技术 - 知乎半导体归档</title>
+<style>
+:root{--bg:#fafafa;--card:#fff;--fg:#1f2329;--muted:#646a73;--line:#e5e6eb;--accent:#0066ff;--code:#f5f6f7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.8 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:36px 40px}
+h1{font-size:28px;line-height:1.35;margin:0 0 14px}
+.meta{color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 18px;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:28px}
+.meta a{color:var(--accent);text-decoration:none}
+.meta a:hover{text-decoration:underline}
+.content h1{font-size:26px}.content h2{font-size:21px;margin:30px 0 12px;padding-left:10px;border-left:3px solid var(--accent)}
+.content h3{font-size:18px;margin:24px 0 10px}
+.content p{margin:12px 0}
+.content img{display:block;max-width:100%;height:auto;margin:18px auto;border-radius:6px;border:1px solid var(--line)}
+.content blockquote{margin:16px 0;padding:10px 16px;background:var(--code);border-left:3px solid var(--muted);color:var(--muted)}
+.content code{background:var(--code);padding:2px 5px;border-radius:4px;font-size:0.92em}
+.content pre{background:var(--code);padding:14px;overflow:auto;border-radius:8px}
+.content table{border-collapse:collapse;width:100%;margin:16px 0}
+.content th,.content td{border:1px solid var(--line);padding:8px 10px}
+.content a{color:var(--accent);text-decoration:none}
+.note{margin-top:32px;padding:14px 18px;font-size:13px;color:var(--muted);background:var(--code);border-radius:8px}
+.back{display:inline-block;margin-bottom:16px;color:var(--accent);text-decoration:none;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html">← 返回归档目录</a>
+<article class="card">
+<h1>一文详解先进封装--chiplet技术</h1>
+<div class="meta">
+<span>作者：百里sir</span>
+<span>日期：2025-11-24</span>
+<span>原文：<a href="https://zhuanlan.zhihu.com/p/1975195747063447952" target="_blank" rel="noopener">https://zhuanlan.zhihu.com/p/1975195747063447952</a></span>
+<span>配图：1 张</span>
+</div>
+<div class="content">
+<p><a href="https://www.zhihu.com/people/maxjp-716">百里sir</a><a href="https://www.zhihu.com/question/48510028">​<img alt="" src="https://picx.zhimg.com/v2-2ddc5cc683982648f6f123616fb4ec09_l.png?source=32738c0c" /></a></p>
+<p>Chiplet（小芯片/芯粒）技术，被公认为是摩尔定律放缓后，半导体产业延续性能增长的“续命神药”。简单来说，它把过去必须造在“一张大饼”上的复杂芯片，拆解成“几块小饼干”，分别制造，最后再像搭乐高积木一样封装在一起。</p>
+<p>以下为您详细解读 Chiplet 技术的前世今生、核心逻辑与历史沿革。</p>
+<p>第一部分：什么是 Chiplet？——从“盖大楼”到“拼积木”</p>
+<p>要理解 Chiplet，我们首先要理解传统的芯片是怎么造的。</p>
+<ol>
+<li>传统模式：SoC（片上系统）<br />
+   在 Chiplet 流行之前，业界的主流是 SoC（System on Chip）。<br />
+   想象你要建一座功能齐全的超级豪宅（高性能芯片）。在 SoC 模式下，你需要在一块完整的地基上，一次性把客厅（CPU）、厨房（GPU）、储藏室（缓存）、大门（I/O 接口）全部建好。<br />
+   优点： 房间之间距离近，跑动速度快（通信延迟低）。<br />
+   缺点： 只要厨房的水管爆了（制造瑕疵），整栋豪宅就得推倒重来（良品率低）。而且，随着豪宅越来越大，地基（硅片面积）不够用了，造价也贵得离谱。</li>
+<li>新模式：Chiplet（小芯片）</li>
+</ol>
+<p>Chiplet 模式则是：我不建豪宅了，我改成“模块化组装”。</p>
+<p>我在 A 工厂专门造高档客厅（7nm 的 CPU），在 B 工厂专门造普通储藏室（14nm 的 I/O），然后在一个统一的底座上，把这些做好的房间拼在一起，中间用超高速的“走廊”连接。</p>
+<p>核心定义： Chiplet 是一种设计理念和封装技术，将单一的大型芯片拆解为多个功能特定的、较小的裸片（Die），这些小裸片通过先进封装技术（Advanced Packaging）互连，最终封装成一个完整的系统。</p>
+<p>第二部分：为什么要发明 Chiplet？——被逼出来的“救世主”</p>
+<p>Chiplet 并非凭空出现，而是半导体行业在撞上三堵“南墙”后的无奈之举与绝地反击。</p>
+<ol>
+<li>第一堵墙：良品率的数学诅咒（成本墙）<br />
+   芯片制造是在圆形的硅晶圆上切割矩形。芯片面积越大，良品率（Yield）越低。<br />
+   通俗比喻： 想象你在烙一张巨大的薄饼。如果面糊里哪怕混进了一粒沙子（缺陷），整张大饼就废了。但如果你把同样的面糊做成 100 个小饼干，混进一粒沙子，你只需要扔掉那 1 块脏饼干，剩下 99 块还能卖。<br />
+   数据支撑： 随着制程进入 7nm、5nm 甚至 3nm，大尺寸芯片的缺陷风险指数级上升。将一颗面积为 400mm²的大芯片切成 4 颗 100mm²的小芯片，良品率可以直接从 30% 提升到 80% 以上，成本大幅下降。</li>
+<li>第二堵墙：光刻机的物理极限（面积墙）<br />
+   制造芯片需要光刻机。目前最先进的阿斯麦（ASML）光刻机，其曝光视场（Reticle Limit）是有上限的，大约是 858mm²（26mm x 33mm）。<br />
+   问题： 人工智能和超级计算机需要算力极强的芯片，理论上芯片越大越好。但不管你有多少钱，你都造不出超过 858mm²的单体芯片，因为光刻机“画”不下了。<br />
+   Chiplet 解法： 既然一张纸画不下，那我就画在两张纸上，然后拼起来。这突破了物理尺寸的限制。</li>
+<li>第三堵墙：摩尔定律的放缓与 IP 复用（灵活性墙）</li>
+</ol>
+<p>以前，芯片每 18 个月性能翻倍，成本减半。现在，先进制程（如 3nm）极其昂贵，且提升幅度变小。</p>
+<p>问题： 一个芯片里，CPU 核心需要最先进的 3nm 工艺来提速，但像 Wi-Fi 模块、USB 接口这些部分，用便宜的 14nm 工艺就足够了。在 SoC 模式下，你被迫把所有部分都用昂贵的 3nm 制造，这是巨大的浪费。</p>
+<p>Chiplet 解法： “混搭”。好钢用在刀刃上。计算模块用台积电 3nm，接口模块用格罗方德 12nm，最后拼在一起。这极大地优化了成本结构。</p>
+<hr />
+<p>第三部分：Chiplet 的历史沿革——草蛇灰线，伏脉千里</p>
+<p>Chiplet 技术并非一夜成名，它经历了一个从“理论预言”到“笨重尝试”再到“爆发普及”的过程。</p>
+<ol>
+<li>史前时代：戈登·摩尔的预言（1965 年）<br />
+   令人惊讶的是，Chiplet 的思想最早可以追溯到摩尔定律的提出者——戈登·摩尔（Gordon Moore）。<br />
+   他在 1965 年发表的那篇著名论文中，除了提出摩尔定律，还写了一句经常被忽略的话：  <blockquote>
+<p>「It may prove to be more economical to build large systems out of smaller functions, which are separately packaged and interconnected.」<br />
+（“用单独封装并互连的小型功能块来构建大型系统，可能会被证明是更经济的。”）<br />
+   这简直是穿越时空的预言。但在当时，封装技术太落后，连接小芯片的电线太粗、太慢，这个想法只能停留在纸面上。</p>
+</blockquote>
+</li>
+<li>萌芽期：MCM 的尝试（1990s - 2000s）<br />
+   上世纪 90 年代，Intel 曾推出过 Pentium Pro。它在一个封装里放了两个芯片（CPU 和缓存）。这种技术当时叫 MCM（Multi-Chip Module，多芯片组件）。<br />
+   局限性： 当时的连接方式是在基板上走线，距离远、电阻大、延迟高。这种“拼凑”的性能远不如单一大芯片。因此，MCM 长期被视为一种“为了应急而做的妥协”，属于低端或特殊方案。</li>
+<li>孵化期：DARPA 的“CHIPS 项目”（2010s）<br />
+   进入 2010 年代，随着摩尔定律放缓，美国国防部高级研究计划局（DARPA）敏锐地意识到了危机。他们启动了一个名为 CHIPS（Common Heterogeneous Integration and IP Reuse Strategies）的项目。<br />
+   目标： 制定标准，让不同公司制造的小芯片可以像乐高一样拼在一起。<br />
+   意义： 这是 Chiplet 从一家公司的私有技术走向行业共识的重要推手。</li>
+<li>爆发期：AMD 的豪赌与成名（2017 - 2019）<br />
+   真正把 Chiplet 推向商业巅峰的，正是 AMD 和苏姿丰。<br />
+   背景： <strong><em>2017 年，AMD 缺钱，无法承担大芯片的高昂失败风险。</em></strong><br />
+   决策： AMD 在 Zen 2 架构（Ryzen 3000 系列和 EPYC Rome）上大胆采用了 Chiplet 设计。他们设计了一个名为“Infinity Fabric”的高速互连总线，把一颗大的 CPU 拆成了中间的 I/O Die（负责输入输出）和周围的 Core Die（负责计算）。<br />
+<strong><em>结果： 大获全胜。AMD 用极低的成本造出了 64 核的服务器芯片，把 Intel 昂贵的单片 CPU 打得毫无还手之力。这向全世界证明：Chiplet 不仅省钱，而且性能可以很强。</em></strong></li>
+<li>普及期：百花齐放与 UCIe 标准（2020 - 至今）</li>
+</ol>
+<p>看到 AMD 成功后，所有巨头都坐不住了。</p>
+<p>Intel： 推出了 EMIB（嵌入式多芯片互连桥接）和 Foveros（3D 堆叠）技术。</p>
+<p>Apple： 2022 年发布的 M1 Ultra，利用“UltraFusion”封装技术，将两枚 M1 Max 芯片“缝”在了一起，带宽之高，让软件以为它就是一颗芯片。</p>
+<p>台积电： 发展出了 CoWoS（Chip on Wafer on Substrate）封装技术。现在的 Nvidia H100 AI 芯片，就是利用 CoWoS 技术，将 GPU 核心和 HBM（高带宽内存）封装在一起的 Chiplet 杰作。</p>
+<p>里程碑：UCIe 联盟的成立（2022 年）</p>
+<p>为了防止各家搞封闭标准，Intel、AMD、ARM、台积电、三星等巨头联合成立了 UCIe（Universal Chiplet Interconnect Express）联盟。</p>
+<p>通俗理解： 以前大家的乐高积木接口都不一样，没法混拼。UCIe 就是制定了统一的“积木接口标准”。未来，我们可能在一颗芯片上看到：Intel 的 CPU + Nvidia 的 GPU + 三星的内存，完美工作在一起。</p>
+<p>第四部分：技术核心——如何把小芯片“粘”在一起？</p>
+<p>要把分开的小芯片拼成一个整体，不仅要拼得上，还要传得快。这需要两大核心技术：</p>
+<ol>
+<li>先进封装（Advanced Packaging）：<br />
+   2.5D 封装（如台积电 CoWoS）： 把小芯片们平铺在一个硅做的“中介层（Interposer）”上。这个中介层里布满了比头发丝还细数千倍的线路，负责芯片间的通信。<br />
+   3D 封装（如 Intel Foveros）： 更加激进，直接把一个小芯片“骑”在另一个小芯片头上（垂直堆叠）。比如 AMD 的 3D V-Cache，就是把缓存芯片直接盖在 CPU 核心上，极大地缩短了距离。</li>
+<li>高速互连（Interconnect）：</li>
+</ol>
+<p>这就像是芯片之间的“语言”。比如 AMD 的 Infinity Fabric，或者通用的 UCIe 协议。它们必须保证极高的带宽（Bandwidth）和极低的延迟（Latency），让数据感觉不到是在两块芯片之间跑。</p>
+<p>总结：</p>
+<p>Chiplet 技术的出现，标志着半导体行业从“比拼光刻机精度”的时代，进入了“比拼封装架构智慧”的时代。</p>
+<p>它并不是为了单纯炫技，而是为了解决最朴素的商业问题：如何在物理极限面前，继续以合理的成本，提供更强的算力。</p>
+<p>从戈登·摩尔的纸上预言，到 AMD 的绝地反击，再到如今 AI 芯片（如 Nvidia H100/Blackwell）普遍采用 Chiplet+HBM 架构，这项技术已经成为支撑人工智能、高性能计算未来的基石。</p>
+<p>未来，随着 UCIe 标准的落地，我们或许会迎来一个“芯片积木商城”的时代——芯片设计公司不再需要从头画图纸，而是去商店买来现成的 CPU 模块、AI 模块、通信模块，像搭积木一样，快速组装出改变世界的产品（全文完）</p>
+</div>
+<div class="note">归档说明：本文正文来自知乎公开可读视图，按原文逐字整理为 HTML；配图保留知乎图床原始外链（pic*.zhimg.com），需联网加载。仅作个人技术资料归档，版权归原作者所有。</div>
+</article>
+</div>
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>谈一谈自动驾驶中的SoC - 知乎半导体归档</title>
+<style>
+:root{--bg:#fafafa;--card:#fff;--fg:#1f2329;--muted:#646a73;--line:#e5e6eb;--accent:#0066ff;--code:#f5f6f7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.8 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:36px 40px}
+h1{font-size:28px;line-height:1.35;margin:0 0 14px}
+.meta{color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 18px;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:28px}
+.meta a{color:var(--accent);text-decoration:none}
+.meta a:hover{text-decoration:underline}
+.content h1{font-size:26px}.content h2{font-size:21px;margin:30px 0 12px;padding-left:10px;border-left:3px solid var(--accent)}
+.content h3{font-size:18px;margin:24px 0 10px}
+.content p{margin:12px 0}
+.content img{display:block;max-width:100%;height:auto;margin:18px auto;border-radius:6px;border:1px solid var(--line)}
+.content blockquote{margin:16px 0;padding:10px 16px;background:var(--code);border-left:3px solid var(--muted);color:var(--muted)}
+.content code{background:var(--code);padding:2px 5px;border-radius:4px;font-size:0.92em}
+.content pre{background:var(--code);padding:14px;overflow:auto;border-radius:8px}
+.content table{border-collapse:collapse;width:100%;margin:16px 0}
+.content th,.content td{border:1px solid var(--line);padding:8px 10px}
+.content a{color:var(--accent);text-decoration:none}
+.note{margin-top:32px;padding:14px 18px;font-size:13px;color:var(--muted);background:var(--code);border-radius:8px}
+.back{display:inline-block;margin-bottom:16px;color:var(--accent);text-decoration:none;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html">← 返回归档目录</a>
+<article class="card">
+<h1>谈一谈自动驾驶中的SoC</h1>
+<div class="meta">
+<span>作者：Richard</span>
+<span>日期：2022-07-10</span>
+<span>原文：<a href="https://zhuanlan.zhihu.com/p/539628428" target="_blank" rel="noopener">https://zhuanlan.zhihu.com/p/539628428</a></span>
+<span>配图：0 张</span>
+</div>
+<div class="content">
+<p><a href="https://www.zhihu.com/people/guo-mu-bu-wang-de-ha-er-bin-bo-cai">Richard</a></p>
+<p><strong>一 概述</strong></p>
+<p>域控制器主要负责自动驾驶感知，决策，执行中的决策，当下是自动驾驶从L2到L3/L4跨越的最关键时期，域控的高光时刻即将来临，即使软件算法还不成熟，硬件预埋也都已经在路上。今天看一下我们在谈域控硬件的时候我们在谈些什么。</p>
+<p><strong>二 域控主要硬件模块</strong></p>
+<p>从域控制器应用角度，主要是<strong>处理（器），存储，传输（接口）</strong>等性能和参数。</p>
+<ul>
+<li>
+<p><strong>处理，</strong>作为域控制器的运算和控制核心，是信息处理、程序运行的执行单元。需要承担自动驾驶中环境感知和深度学习等超大算力需求、负责控制决策和逻辑运算、以及承担功能安全和车辆控制</p>
+</li>
+<li>
+<p><strong>分类，</strong></p>
+<ul>
+<li><strong>CPU（Central Processing Unit）</strong>, 即中央处理器，是一种通用型处理器，什么都能做，主要负责逻辑运算和决策控制，处理串行计算。</li>
+<li><strong>GPU(Graphics Processing Unit)，</strong>即图像处理器，相比于CPU而言，GPU的工作更为单一，主要承担大规模浮点数并行计算需求，用于环境感知和信息融合，包括摄像头、激光雷达等传感器信息的处理。</li>
+<li><strong>MCU（Micro Controller Unit）,</strong>即微控制器（单片机），主要负责可靠性和车辆控制，在高阶自动驾驶上面，负责功能安全（ISO 26262）和冗余监控。车载MCU主要厂家是恩智浦，英飞凌，瑞萨，TI和意法半导体等。</li>
+<li><strong>FPGA（Field Programmable Gate Array），</strong>即现场可编程逻辑门阵列，是一种为了满足特定工作内容的半定制处理器。</li>
+<li><strong>ASIC（Application Specific Integrated Circuit ），</strong>即专用集成电路，是一种为了满足特定工作内容的全定制处理器。例如<strong>TPU</strong>（Tensor Processing Unit），<strong>NPU</strong>（Neural Network Processing Unit）。</li>
+<li><strong>DSP(Digital Signal Processor),</strong> 即数字信号处理器，数字信号处理的目的是对真实世界的连续模拟信号进行测量或滤波。因此在进行数字信号处理之前需要将信号从模拟域转换到数字域，这通常通过模数转换器实现。</li>
+<li><strong>ISP(Image Signal Processing)，</strong>即图像处理器，主要使用硬件结构完成图像传感器输入的图像视频源RAW格式数据的前处理，可转换为多种格式，还可以完成图像缩放、自动曝光、自动白平衡、自动聚焦等工作。</li>
+<li><strong>视频压缩芯片</strong>等等...</li>
+<li><strong>SoC(System on Chip)，</strong>即系统级芯片，把一些核心的模块，例如GPU, CPU，ISP，DSP等，都放在一个芯片上。</li>
+</ul>
+</li>
+</ul>
+<p>通用性和大批量生产使电子产品成本大幅度下降，但同时就越难以针对特殊要求加以改变，定制化能实现系统的优化设计，性能优越，但成本会增高。如果除去成本，我们一般用能效比来决定用什么更合适，即做相同的任务消耗更少的是最合适的。</p>
+<ul>
+<li>
+<p><strong>存储，</strong>分为内存和外存，程序的运行都是在内存中进行的，用于暂时存放CPU中的运算数据，内存容量往往有限，需要与硬盘等外部存储器交换数据。</p>
+</li>
+<li>
+<p><strong>分类，</strong></p>
+<ul>
+<li>
+<p><strong>RAM(Random Access Memory)，</strong>即随机访问存储器，与处理器直接交互数据，速度快，随机指的是自由指定地址进行数据读写。</p>
+</li>
+<li>
+<p><strong>SRAM(Static Random Access Memory),</strong> 即静态随机访问存储器，静态指的是只要通电，就可以正常存储。</p>
+</li>
+<li>
+<p><strong>DRAM(Dynamic Random Access Memory)，</strong>即动态随机访问存储器，动态指的是需要定期刷新才能正常存储。</p>
+<ul>
+<li><strong>SDRAM(Synchronous Dynamic Random Access Memory)，</strong>即同步动态随机存储器，同步指的是利用单一的系统时钟同步所有的地址数据和控制信号。DDR内存条就是这类。<ul>
+<li><strong>ROM(Read Only Memory),</strong> 即只读存储器，发展到现在，有些也可以读写。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>EEPROM(Electrically Erasable Programmable Read Only Memory),</strong> 可读可写的ROM.</p>
+</li>
+<li>
+<p><strong>Flash（Flash Memmory）,</strong>可读可写的ROM，区别于随机存储，它采用一次读一个block的形式。</p>
+<ul>
+<li><strong>NOR Flash,</strong> 可以直接运行代码的flash，可片上存储，适合代码存储，所以有人喜欢叫PFlash（Program Flash）.</li>
+<li>SPI NOR Flash, 序列接口闪存是一种使用序列式接口（通常使用序列周边接口总线（SPI））来循序访问数据内容，小型且低功率的闪存。</li>
+<li><strong>NAND Flash,</strong> 片外，适合数据存储, 有人喜欢叫DFlash(Data Flash).<ul>
+<li><strong>EMMC(Embedded Multi Media Card),</strong> 即嵌入式多媒体控制器，准确的说它是一种内嵌式存储器标准规格，在封装中集成了一个控制器，它提供标准接口并管理闪存（自带内存管理）。</li>
+<li><strong>UFS(Universal Flash Storage),</strong> 是由多个闪存芯片、主控、缓存组成的阵列式存储模块。（自带内存管理）</li>
+</ul>
+</li>
+<li><strong>接口，</strong>连接其他设备。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>分类</strong></p>
+<ul>
+<li>
+<p><strong>外部</strong></p>
+</li>
+<li>
+<p><strong>GMSL(Gigabit Multimedia Serial Links)</strong>，即千兆多媒体串行链路，是一种高速串行接口，适用于音频，视频和控制信号的传输。通信介质支持同轴电缆以及屏蔽双绞线，其核心技术为串行器/解串器技术，首先通过串行器将并行数据流转为串行数据流，然后通过更高的频率进行传输，之后通过解串器将接收到的串行数据流转换为并行数据流。</p>
+</li>
+<li><strong>Ethernet,</strong> 以太网，当下主流的车载以太网协议主要为IEEE 100BASE-T1以及IEEE 1000BASE-T1，车载通信方式之一，也可用于多媒体。</li>
+<li><strong>CAN（Controller Area Network），</strong>一种共享式双线串行通信总线，具有非破坏性仲裁，分布式实时控制，可靠的错误处理和检测机制等特性。最高通讯速率可达1MBit/s，CAN网络的优势是成本低，可靠性高，不足之处是CAN总线属于共享式总线，通信速率相对较低。</li>
+<li><strong>CAN FD（CAN with Flexible Data-Rate），</strong>CAN的替代总线，在继承了CAN总线的绝大多数特性的同时，弥补了CAN总线在总线带宽和数据长度的不足，将数据位最大的字节数提高至64位，最高通讯速率可达8MBit/s甚至更高，显著提高了通信速率，降低总线负载。CAN FD可以兼容传统CAN网络。</li>
+<li><strong>LIN（Local Interconnect Network），</strong>一种低成本的串行总线技术，LIN总线网络采用单主多从的模式架构，使用单信号线进行传输，主、从节点间的通信有具体的规则，只有主节点需要，从节点才能发送信息，不需要总线仲裁。LIN总线最主要的优势在于相比CAN总线更为低廉的成本，带宽仅有不到20KBps，多应用于带宽要求不高的舒适系统。</li>
+<li><strong>Flex Ray，</strong>属于共享式总线技术，带宽可达10Mbps，是一种具备时间可确定性的、分布式时钟同步的、故障容错的总线标准。Flex Ray的主要优势在于相比CAN总线具有较高的带宽，但是其成本却很高。</li>
+<li><strong>MOST（Media Oriented Systems Transport），</strong>汽车领域的多媒体应用通信标准，以解决传统总线不适用于汽车娱乐信息传输的不足。由于MOST通信物理层使用的是光纤传输，采用环形网络拓扑结构，其线束质量轻、抗干扰性强、带宽高、信号衰减少，最新的MOST-150标准速率可达150MBit/s，可同时传输音像流数据、文件数据等。但是它的扩展性差，技术开发周期长，专利技术成本昂贵，难以得到普及。</li>
+<li><strong>LVDS（Low Voltage Differential Signaling），</strong>最高带宽可达655 Mbps，是一种低压差分高速信号标准，属于点对点的图像传输技术，每个接口只能有一个摄像头或者一个视频输出口，严重限制了扩展性能。</li>
+<li><strong>DSI3</strong>，一种接口协议，一般用作USS通信使用。</li>
+<li>
+<p><strong>内部，</strong></p>
+</li>
+<li>
+<p><strong>SPI(Serial Peripheral Interface)</strong>, 即串行外设接口，是一种同步串行数据传输标准。</p>
+</li>
+<li><strong>I2C（Inter IC Bus）</strong>, 即IC之间的总线，是一种两线式串行总线，用于连接微控制器及其外围设备。</li>
+<li><strong>UART(Universal Asynchronous Receiver Transmitter)</strong>, 即通用异步收发器，它把将要传输的资料在串行通信与并行通讯直连加以转换。</li>
+<li><strong>MIPI（Mobile Industry Processor Interface），</strong>即移动产业处理器接口，目的是把内部接口如摄像头、显示屏接口、射频/基带接口等标准化，从而减少设计的复杂程度和增加设计灵活性。MIPI联盟下面有不同的WorkGroup，分别定义了一系列的接口标准，比如摄像头接口<strong>CSI</strong>、显示接口<strong>DSI</strong>、射频接口<strong>DigRF</strong>、麦克风 /喇叭接口<strong>SLIMbus</strong>等。统一接口标准的好处是手机厂商根据需要可以从市面上灵活选择不同的芯片和模组，更改设计和功能时更加快捷方便。</li>
+<li><strong>GPIO(General-Purpose Input/Output),</strong> 主要根据Pin的电平高低，自定义信号属性。</li>
+<li>等等等等。。。</li>
+</ul>
+</li>
+</ul>
+<p><strong>三 域控主要参数</strong></p>
+<ul>
+<li>
+<p><strong>处理</strong></p>
+</li>
+<li>
+<p><strong>TOPS（Tera Operations Per Second），</strong>1TOPS代表处理器每秒钟可进行一万亿次（10^12）操作，神经网络（NPU）算力指标，主要是真INT 8运算。</p>
+</li>
+<li><strong>FLOPS（Floating Point of Per Second)，</strong>传统GPU算力指标(CPU也能干这事)，它的意思是指每秒浮点运算次数。<br />
+    一个MFLOPS（megaFLOPS)，每秒一佰万（=10^6）次的浮点运算，<br />
+    一个GFLOPS（gigaFLOPS），每秒拾亿（=10^9）次的浮点运算，<br />
+    一个TFLOPS（teraFLOPS），每秒万亿（=10^12）次的浮点运算，<br />
+    一个PFLOPS（petaFLOPS），每秒千万亿（=10^15）次的浮点运算</li>
+<li><strong>DMIPIS（Dhrystone</strong> <strong>Million Instructions Per Second)，</strong>字面理解为百万条指令/秒，CPU算力指标，主要是逻辑运算。</li>
+<li><strong>GHz，</strong>主频, 始终频率，计算机的操作在时钟信号的控制下分步执行，每个时钟信号周期完成一步操作，时钟频率的高低在很大程度上反映了CPU速度的快慢。1 Hz是1秒1次，1PHz = 1000THz, 1THz = 1000 GHz, 1GHz = 1000 MHz, 1 MHz = 1000kHz, 1 kHz = 1000 Hz.</li>
+<li>
+<p><strong>传输</strong></p>
+</li>
+<li>
+<p><strong>带宽（总线带宽）</strong>，总线在单位时间内可以传输的数据总量，等于总线位宽与工作频率的乘积。例如：对于64位、800MHz的前端总线，它的数据传输率就等于64bitx800x1000x1000Hz÷8(Byte)÷1024÷1024 ≈ 6.0GB/s。</p>
+</li>
+<li>
+<p><strong>存储</strong></p>
+</li>
+<li>
+<p><strong>容量</strong>，GB, MB, KB, B是Byte.</p>
+</li>
+</ul>
+<p><strong>四 回到浅入浅出的主题</strong></p>
+<p>本文简单举列了域控的常用模块和用途，以及常用参数用以评价性能。第二章列了个简单框架，每个部分即使浅入浅出也会涉及很多，就没有在此展开。可以先挖个坑。</p>
+</div>
+<div class="note">归档说明：本文正文来自知乎公开可读视图，按原文逐字整理为 HTML；配图保留知乎图床原始外链（pic*.zhimg.com），需联网加载。仅作个人技术资料归档，版权归原作者所有。</div>
+</article>
+</div>
+</body>
+</html>

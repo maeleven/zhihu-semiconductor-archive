@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CPU制造的那些事之一：i7和i5其实是孪生兄弟！？ - 知乎半导体归档</title>
+<style>
+:root{--bg:#fafafa;--card:#fff;--fg:#1f2329;--muted:#646a73;--line:#e5e6eb;--accent:#0066ff;--code:#f5f6f7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.8 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:36px 40px}
+h1{font-size:28px;line-height:1.35;margin:0 0 14px}
+.meta{color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 18px;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:28px}
+.meta a{color:var(--accent);text-decoration:none}
+.meta a:hover{text-decoration:underline}
+.content h1{font-size:26px}.content h2{font-size:21px;margin:30px 0 12px;padding-left:10px;border-left:3px solid var(--accent)}
+.content h3{font-size:18px;margin:24px 0 10px}
+.content p{margin:12px 0}
+.content img{display:block;max-width:100%;height:auto;margin:18px auto;border-radius:6px;border:1px solid var(--line)}
+.content blockquote{margin:16px 0;padding:10px 16px;background:var(--code);border-left:3px solid var(--muted);color:var(--muted)}
+.content code{background:var(--code);padding:2px 5px;border-radius:4px;font-size:0.92em}
+.content pre{background:var(--code);padding:14px;overflow:auto;border-radius:8px}
+.content table{border-collapse:collapse;width:100%;margin:16px 0}
+.content th,.content td{border:1px solid var(--line);padding:8px 10px}
+.content a{color:var(--accent);text-decoration:none}
+.note{margin-top:32px;padding:14px 18px;font-size:13px;color:var(--muted);background:var(--code);border-radius:8px}
+.back{display:inline-block;margin-bottom:16px;color:var(--accent);text-decoration:none;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html">← 返回归档目录</a>
+<article class="card">
+<h1>CPU制造的那些事之一：i7和i5其实是孪生兄弟！？</h1>
+<div class="meta">
+<span>作者：老狼</span>
+<span>日期：2019-01-28</span>
+<span>原文：<a href="https://zhuanlan.zhihu.com/p/29743431" target="_blank" rel="noopener">https://zhuanlan.zhihu.com/p/29743431</a></span>
+<span>配图：26 张</span>
+</div>
+<div class="content">
+<p><a href="https://www.zhihu.com/people/mikewolfwoo">老狼</a><a href="https://www.zhihu.com/question/510340037">​<img alt="" src="https://pic1.zhimg.com/v2-4a07bc69c4bb04444721f35b32125c75_l.png?source=32738c0c" /></a></p>
+<blockquote>
+<p><strong>因为市场和政策原因造成的为部分市场或者国家单独关闭或者打开某种功能，以及单独的SKU，不在本文讨论范围内。本文仅限于作者理解的技术原因和背后的知识。</strong></p>
+</blockquote>
+<p>CPU生产和制造似乎很神秘，技术含量很高。许多对电脑知识略知一二的朋友大多会知道CPU里面最重要的东西就是晶体管了，提高CPU的速度，最重要的一点说白了提高主频并塞入更多的晶体管。由于CPU实在太小，太精密，里面组成了数目相当多的晶体管，所以人手是绝对不可能完成的，只能够通过光刻工艺来进行加工的。这就是为什么一块CPU里面为什么可以数量如此之多的晶体管。</p>
+<p>整个过程十分复杂和繁琐，所幸Intel很早就公布了一段有趣的视频，生动的展示了整个过程，我找到优酷的链接，大家可以看一下：</p>
+<p><a href="https://link.zhihu.com/?target=http%3A%2F%2Fv.youku.com%2Fv_show%2Fid_XNDIzOTg4NzY4.html%3Ffrom%3Ds1.8-1-1.2"><img alt="" src="https://pic1.zhimg.com/v2-77bbf7359fb92d7617d3e386f98d26f8.jpg" />from sand to silicon （intel CPU 制作）http://v.youku.com/v_show/id_XNDIzOTg4NzY4.html?from=s1.8-1-1.2</a></p>
+<p>整个过程充满科技感。下面我们来揭秘为什么i7,i5和部分i3是一个娘胎里长出来的。为了让读者知道我在说什么，我们先来回顾一下整个CPU制造过程。我们从中可以看到，同一品类i7,i5和部分i3出自同一个wafer线，他们最终分叉在封测阶段后期。</p>
+<h2><strong>CPU制造过程</strong></h2>
+<ol>
+<li>硅</li>
+</ol>
+<p><img alt="" src="https://pica.zhimg.com/v2-1b0b7cd0ae09c04e0d40ee619e2e0998_1440w.jpg" /></p>
+<p>如果问及CPU的原料是什么，大家都会轻而易举的给出答案—是硅。这是不假，但硅又来自哪里呢？其实就是那些最不起眼的沙子。不过不是随便抓一把沙子就可以做原料的，一定要精挑细选，从中提取出最最纯净的硅原料才行。</p>
+<ol start="2">
+<li><strong>融化提纯</strong></li>
+</ol>
+<p>将原料进行高温溶化。整块硅原料必须高度纯净，即单晶硅。然后从高温容器中采用旋转拉伸的方式将硅原料取出，此时一个圆柱体的硅锭就产生了：</p>
+<p><img alt="" src="https://picx.zhimg.com/v2-4ea1886d3430e3640811a6041eadba49_1440w.jpg" /></p>
+<p>在切片后得到元晶圆：</p>
+<p><img alt="" src="https://pic1.zhimg.com/v2-9a022db9ac6fc2482c3ea7af7ee389be_1440w.jpg" /></p>
+<p><img alt="" src="https://picx.zhimg.com/v2-c7d228eee9167926205c002a46f4fa0f_1440w.jpg" /></p>
+<p>注意这里硅锭尺寸不一，常见的有200mm,300mm直到450mm。在保留硅锭的各种特性不变的情况下增加横截面的面积是具有相当的难度的。我们会在后续文章介绍横截面的大小对于成本的影响。</p>
+<p><strong>3. 光刻胶(Photo Resist)，溶解光刻胶、蚀刻、离子注入、电镀、铜层生长</strong></p>
+<p><img alt="" src="https://picx.zhimg.com/v2-868f16347150cf9eb2ffc58d3712377d_1440w.jpg" /></p>
+<p><img alt="" src="https://pica.zhimg.com/v2-c565526c38a47f2e1e5262a9525a7a16_1440w.jpg" /></p>
+<p><img alt="" src="https://pic2.zhimg.com/v2-c8920c45d4bc326f381de60bafad0b5b_1440w.jpg" /></p>
+<p><img alt="" src="https://pic4.zhimg.com/v2-f4c8fb73408598868f9ee153334256ad_1440w.jpg" /></p>
+<p><img alt="" src="https://pic2.zhimg.com/v2-e617a057a1f1b4678c8be9593297ad31_1440w.jpg" /></p>
+<p>这些步骤有很多文章介绍，我就不罗嗦了。这些都做完我们就得到了成品晶圆<strong>Wafer，</strong>接下来是我们介绍的重点。</p>
+<p><img alt="" src="https://pic1.zhimg.com/v2-fba4475fd62556150509d9d3f3cca548_1440w.jpg" /></p>
+<p><strong>4. Wafer测试</strong></p>
+<p><img alt="" src="https://pic1.zhimg.com/v2-cfb5cef61f0606532458a5abdd3ca6ce_1440w.jpg" /></p>
+<p>用探针基于电气特性的测试。</p>
+<p><strong>5. 切片</strong></p>
+<p><img alt="" src="https://pic1.zhimg.com/v2-d5cefd98d3c0a2a56dc7bb3dbca9b034_1440w.jpg" /></p>
+<p>用精确控制的切片机将一个个小格切开：</p>
+<p><img alt="" src="https://pic4.zhimg.com/v2-daa2a39874fff7e59d68329f94938b77_1440w.jpg" /></p>
+<p>终于得到了CPU的核心：Die</p>
+<p><img alt="" src="https://pic3.zhimg.com/v2-731b246824cf4f957d7a80ad0f3f4034_1440w.jpg" /></p>
+<p><strong>6. 封装（Packaging）</strong></p>
+<p><img alt="" src="https://picx.zhimg.com/v2-ee16428fb80b371f0b501d54315afcbb_1440w.jpg" /></p>
+<p>到这里所有的步骤都一样的，白牌CPU生产出来了：</p>
+<p><img alt="" src="https://pic2.zhimg.com/v2-a91ad3f6a5c8156c9be808cc12106e3b_1440w.jpg" /></p>
+<p>值得注意的是这些白牌CPU都是经过基础测试并工作正常的，但这并不代表它们是合格的产品，i7,i5和部分i3的分野也在其后发生。</p>
+<p><strong>7. binning</strong></p>
+<p>通过测试设备，就是这个小白盒：</p>
+<p><img alt="" src="https://pic3.zhimg.com/v2-285a9ec755ed5ca3ef141a0d07966d46_1440w.jpg" /></p>
+<p>是骡子是马该拉出来遛遛了。<strong>这个步骤是封测的最后一步，它通过测量电压、频率、散热、性能、cache等等来为该CPU分类。最差当然是废品，其次有很多个SKU，远远不止i3、i5和i7这么粗枝大叶。例如i5还分有很多不同的细类，大家可以看intel的CPU，i5也有很多种，对应不同的市场segment。</strong></p>
+<p>接下来分拣：</p>
+<p><img alt="" src="https://pic3.zhimg.com/v2-f512bd847debc73aa4065dfa63a78602_1440w.jpg" /></p>
+<p>然后就可以上市了！</p>
+<p><img alt="" src="https://pic2.zhimg.com/v2-2b943e165f78e6f628dff2011a9762b5_1440w.jpg" /></p>
+<h2><strong>需要binning的原因</strong></h2>
+<p>需要指出的是Intel这么做并不是什么市场策略，而是生产工艺使然。Wafer在2）和3）步骤中会有不少缺陷产生，看下面这个图：</p>
+<p><img alt="" src="https://pic1.zhimg.com/v2-50954a8ffa23778b5bd9d4e4bf7b4eb2_1440w.jpg" /></p>
+<p>大圆就是晶圆，小方格就是CPU的Die。我们可以看到其中的缺陷就像撒芝麻粒，斑斑点点，而且越靠近边角越可能出现，很多小格都有（量产后不会有这么多）。良品率高，品质控制的好，芝麻粒就少。</p>
+<p>缺陷并不可怕，只要有手段控制就行了。CPU内置了很多gate，封测时发现问题就封闭出现错误的部件，core错误就关闭core,cache错误就关部分cache，温度上升快了就出错就锁到低频，等等。所以才有了i5,i7和其中的细小sku。</p>
+<p>接着我们来举个例子，下面是第4代酷睿（Haswell）的die:</p>
+<p><img alt="" src="https://pic4.zhimg.com/v2-fa076bbefeae4301b29fa5d5889c5019_1440w.jpg" /></p>
+<p>我们可以看到它主要分为几个部分：GPU、4个内核、System Agent(uncore,类似北桥)、cache和内存控制器和其他小部件。譬如我们发现core 3和4有问题，我们可以直接关闭3和4。如图：</p>
+<p><img alt="" src="https://picx.zhimg.com/v2-76b17cf1365ff7a7a5664802b54bec6d_1440w.jpg" /></p>
+<p>这样就得到了双core的die，接下来可能会测试速度，TDP等等。经过重重测试和筛选，binning就完成了。</p>
+<h2><strong>结论</strong></h2>
+<p>同代同一大类(<strong>仅面向同一个segment)</strong>i7,i5,部分i3出自一个Wafer（晶圆）产线，它们的成本是一样的。不全部生产i7并不是Intel故意搞阴谋，而是生产工艺使然。现在的做法实际上是双赢的方案：消费者和生产者都获益。消费者省钱了，生产者也减少了浪费。如果都生产i7，估计价格高到天上去了，良品率也会严重降低。</p>
+<p><strong>因为市场和政策原因造成的为部分市场或者国家单独关闭或者打开某种功能，以及单独的SKU，不在本文讨论范围内。本文讨论仅限于技术原因和背后的知识。</strong></p>
+<h2><strong>其他</strong></h2>
+<p>最后对一些常见误解做一下澄清：</p>
+<ol start="01">
+<li>i7并不是Xeon共用一个wafer。只能说Xeon E5/E7的内核部分和core系列设计几乎一样，但核外部分（uncore）却大不相同，不可能用一个晶圆。所以i7/i5/i3也不是Xeon封掉部分功能得到。同理Atom系列也不是core系列的阉割版。E3例外。</li>
+<li>即使都是i7也不一定是一个wafer，die大小可能不同。面向不同的segment的die的内部是不同的，例如包不包括iris显卡等等，这不是binning能够解决的问题。</li>
+<li>i3部分是i5的缩水版，部分i3（主要部分）是奔腾、赛扬的精选版。关键在于QDF#标明其出身。</li>
+<li>奔腾和赛扬不一定是i3的瘦身版，部分奔腾和赛扬是ATOM产品线的高端版。</li>
+<li>E7和E5设计不同，die大小不同，不适用本条。但E5和E7本身的Sku在此类</li>
+<li>这种方法实际上降低了CPU的整体价格，而不是使大家吃亏。</li>
+<li>不仅仅Intel这样，AMD也这样做。不仅仅CPU这样做，GPU也这样。<strong>这是芯片厂商的普遍做法。</strong></li>
+<li>CPU核心技术在设计和生产的2和3阶段，封测阶段虽有技术含量，但不是核心，国内就有封测厂。</li>
+<li>买了i3别觉得质量差。在保修期内质量是可以保证的，我还没见过被用坏的CPU呢。CPU往往是过时淘汰掉的。</li>
+<li>如果从单位金额的产出来看反而是i3最划算，i5适中，i7对运算密集型的用户才比较适合。</li>
+</ol>
+<p><img alt="" src="https://pic1.zhimg.com/v2-8d9a2eac1b2d594f1e9619c2867b13e4_1440w.jpg" /></p>
+<p>总的来说看是不是兄弟开盖一看die的大小就知道了。但开盖就不会保修了，而且大部分有焊锡，小心开盖有"奖"，<strong>切忌模仿！切忌模仿！切忌模仿</strong>！</p>
+<p>想到什么再补充。</p>
+<p>这是一系列文章的第一篇，之后会介绍芯片生产的方方面面，例如Wafer的大小对成本的影响；为什么CPU不能做的很大；CPU良品率和Die大小的关系等等。</p>
+<p>欢迎大家关注本专栏和用微信扫描下方二维码加入微信公众号"UEFIBlog"，在那里有最新的文章。同时欢迎大家给本专栏和公众号投稿！</p>
+<p><img alt="" src="https://pica.zhimg.com/v2-45479ebdd2351fcdcfb0771bd06fff3a_1440w.jpg" /></p>
+<p>用微信扫描二维码加入UEFIBlog公众号</p>
+<p>补充个油管视频，介绍binning，可以翻墙的同学看一下：</p>
+<p><a href="https://link.zhihu.com/?target=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3D8AQPIBfIqMk">https://www.youtube.com/watch?v=8AQPIBfIqMk</a></p>
+<h2><strong>参考资料：</strong></h2>
+<ol>
+<li><a href="https://link.zhihu.com/?target=http%3A%2F%2Fultra.pr.erau.edu%2F~jaffem%2Fclasses%2Fcs470%2Fcs470_supplement_1.htm">Chips, wafers, dies, masks, and photolithography</a></li>
+<li><a href="https://link.zhihu.com/?target=http%3A%2F%2Fwww.semiconductorscentral.com%2Fsemi_page.html">All About Semiconductors</a></li>
+<li><a href="https://link.zhihu.com/?target=http%3A%2F%2Fstevenvh.net%2Felectronics%2Fcpu.php">http://stevenvh.net/electronics/cpu.php</a></li>
+</ol>
+</div>
+<div class="note">归档说明：本文正文来自知乎公开可读视图，按原文逐字整理为 HTML；配图保留知乎图床原始外链（pic*.zhimg.com），需联网加载。仅作个人技术资料归档，版权归原作者所有。</div>
+</article>
+</div>
+</body>
+</html>
